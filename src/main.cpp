@@ -71,9 +71,11 @@ void pollGitHub() {
   if (sizeof(LAMP_GH_REPO) <= 1 || WiFi.status() != WL_CONNECTED) return;
 
   WiFiClientSecure tls;
-  // NOT COMPILED OR RUN YET: how to load the core's CA certificate bundle differs between
-  // Arduino-ESP32 versions. Check this call against the installed core before flashing.
-  tls.setCACertBundle(nullptr);
+  // Trust the Mozilla CA bundle that ships with the core (Arduino-ESP32 4.0, NetworkClientSecure
+  // README). The first version called setCACertBundle(nullptr), which does not compile on that
+  // core and, given a null bundle, detaches the bundle instead of loading it.
+  // Compiled with PlatformIO on 2026-12-11; not run on a board yet.
+  tls.useBuiltinCACertBundle();
   HTTPClient http;
   String url = String("https://api.github.com/repos/") + LAMP_GH_OWNER + "/" + LAMP_GH_REPO +
                "/actions/runs?per_page=1&exclude_pull_requests=true";

@@ -5,9 +5,14 @@ the stream is live, and the last quarter shows the result of the newest GitHub A
 
 **Nothing in this repository has run on a real ESP32 or LED ring yet.** The lamp logic is plain
 C++17 in `lib/lamp_core` and was tested on a Linux PC (details below). `src/main.cpp`, the
-Arduino glue that connects that logic to Wi-Fi, the web server and the LEDs, has not been compiled,
-because no ESP32 toolchain was installed. Flashing a board and checking `main.cpp` against the
-installed Arduino-ESP32 core is the next step.
+Arduino glue that connects that logic to Wi-Fi, the web server and the LEDs, now compiles for the
+ESP32 (PlatformIO, espressif32 9.0.0 with Arduino-ESP32 4.0.0, on 2026-12-11), but it has not run
+on a board. Flashing a board and watching the LEDs is the next step.
+
+The first compile found one bug: `main.cpp` called `setCACertBundle(nullptr)` to load the core's
+certificate bundle for GitHub. That call does not compile on this core, and with a null bundle it
+would remove the bundle instead of loading it, so the GitHub polling could not have connected. It is
+now `useBuiltinCACertBundle()`, the call the core's `NetworkClientSecure` README gives.
 
 ## What the lamp shows
 
@@ -88,11 +93,19 @@ pio run -t upload                          # PlatformIO, ESP32 + Arduino framewo
 Object sizes measured on the x86-64 test PC: `LampState` 16 bytes, `HttpRequest` 1,464 bytes,
 `Response` 196 bytes, `GhRunsScanner` 168 bytes. None of the core code uses the heap.
 
+`python tools/see_it_run.py` repeats this on another machine in Docker: `scripts/check.sh` in
+`debian:bookworm` (g++ 12.2), then `pio run -e esp32dev` with `src/secrets.example.h` as the secrets
+file. On a laptop on 2026-12-11 both passed: cppcheck clean, the host checks, 200,000 fuzzed HTTP
+requests and 30,000 damaged GitHub answers with no crash, 19 simulator checks, and the firmware
+built with Adafruit NeoPixel 1.16.0. It uses 53,716 of 327,680 bytes of RAM (16.4%) and 1,014,792
+of 1,310,720 bytes of flash (77.4%), most of it the Wi-Fi and TLS stacks and the certificate bundle.
+GitHub Actions runs the same script on every push.
+
 ## Layout
 
 ```
 lib/lamp_core/src   state, LED frames, HTTP parser, router, GitHub scanner (no Arduino code)
-src/main.cpp        ESP32 firmware (Wi-Fi, web server, GitHub polling, LEDs); not compiled yet
+src/main.cpp        ESP32 firmware (Wi-Fi, web server, GitHub polling, LEDs); compiles, not run on a board
 host/sim.cpp        simulator for a PC;  host/sizes.cpp  prints object sizes
 test/host           host tests;  test/fixtures  hand-written GitHub answers
 tools/lamp.py       command-line sender
