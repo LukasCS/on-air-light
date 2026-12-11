@@ -1,0 +1,45 @@
+{
+  "total_count": 1,
+  "workflow_runs": [
+    {
+      "id": 30433642,
+      "name": "CI",
+      "node_id": "MDEyOldvcmtmbG93IFJ1bjI2OTI4OQ==",
+      "head_branch": "main",
+      "head_sha": "acb5820ced9479c074f688cc328bf03f341a511d",
+      "path": ".github/workflows/ci.yml",
+      "display_title": "Fix \"quoted\" title \u00e9 \\ path",
+      "run_number": 562,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "workflow_id": 159038,
+      "check_suite_id": 414944374,
+      "url": "https://api.github.com/repos/LukasCS/example/actions/runs/30433642",
+      "pull_requests": [],
+      "created_at": "2026-12-10T21:11:23Z",
+      "updated_at": "2026-12-10T21:13:02Z",
+      "run_attempt": 1,
+      "referenced_workflows": [],
+      "run_started_at": "2026-12-10T21:11:23Z",
+      "actor": {
+        "login": "LukasCS",
+        "id": 212008074,
+        "type": "User",
+        "site_admin": false
+      },
+      "repository": {
+        "id": 1296269,
+        "name": "example",
+        "full_name": "LukasCS/example",
+        "private": false,
+        "fork": false
+      },
+      "head_commit": {
+        "id": "acb5820ced9479c074f688cc328bf03f341a511d",
+        "message": "Update ci.yml\n\nmore text",
+        "timestamp": "2026-12-10T21:11:20Z"
+      }
+    }
+  ]
+}

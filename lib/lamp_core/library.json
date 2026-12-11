@@ -1,0 +1,8 @@
+{
+  "name": "lamp_core",
+  "version": "1.0.0",
+  "description": "On-Air Light logic: state, LED frames, HTTP request parsing, GitHub run scanning. No Arduino dependencies.",
+  "license": "MIT",
+  "frameworks": "*",
+  "platforms": "*"
+}
