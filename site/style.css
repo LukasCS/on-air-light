@@ -1,0 +1,35 @@
+:root { --bg: #14161a; --panel: #1d2026; --text: #e9ebef; --muted: #a3a9b4; --line: #333843; --accent: #7cc4ff; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header, main, .about { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+header { padding-top: 22px; }
+h1 { margin: 0 0 4px; font-size: 26px; }
+h2 { font-size: 16px; margin: 18px 0 8px; }
+.tag { margin: 0 0 10px; color: var(--muted); }
+.banner { margin: 0 0 14px; padding: 8px 12px; border-left: 4px solid var(--accent); background: var(--panel); }
+main { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(320px, 1.1fr); gap: 24px; }
+.stage { background: var(--panel); border-radius: 10px; padding: 16px; }
+#ring { width: 100%; max-width: 380px; display: block; margin: 0 auto; }
+.state { text-align: center; font-weight: 600; margin: 6px 0 10px; }
+.controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+button { background: #2b3038; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
+button:hover, button:focus-visible { border-color: var(--accent); outline: none; }
+.clock { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted); }
+#scrub { width: 100%; margin-top: 12px; }
+.marks { position: relative; height: 14px; }
+.marks span { position: absolute; top: 0; width: 2px; height: 10px; background: var(--accent); }
+.side { min-width: 0; }
+.requests { margin: 0; padding-left: 22px; }
+.requests li { color: #6d7480; padding: 2px 0; }
+.requests li.done { color: var(--text); }
+.requests li.now { color: var(--accent); }
+.requests code { font-size: 13px; }
+.serial { background: #0c0d10; color: #b9f3b9; border: 1px solid var(--line); border-radius: 8px; padding: 10px; height: 300px; overflow: auto; font: 12px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-all; margin: 0; }
+.about { padding-bottom: 40px; }
+.checks { padding-left: 20px; }
+.checks li::marker { content: "ok  "; color: #7ee08a; font-family: ui-monospace, monospace; }
+.checks li.fail::marker { content: "FAIL  "; color: #ff7b7b; }
+.small { color: var(--muted); font-size: 13px; }
+a { color: var(--accent); }
+code { background: #262a31; padding: 1px 4px; border-radius: 4px; }
+@media (max-width: 820px) { main { grid-template-columns: 1fr; } }

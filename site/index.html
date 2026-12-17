@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On-Air Light: the firmware running on an emulated ESP32</title>
+<meta name="description" content="Replay of a real run of the On-Air Light ESP32 firmware on Espressif's QEMU: the LED ring colors and the serial log over time.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>On-Air Light</h1>
+  <p class="tag">ESP32 firmware for a desk lamp: a ring of 16 LEDs that turns red while the stream is live and shows the newest GitHub Actions result in its last quarter.</p>
+  <p class="banner" id="banner">Recording of a real run. Loading the recording...</p>
+</header>
+
+<main>
+  <section class="stage" aria-label="LED ring and controls">
+    <svg id="ring" viewBox="-130 -130 260 260" role="img" aria-label="The 16 LEDs of the ring at the current moment of the recording"></svg>
+    <div class="state" id="state">stream: - &nbsp; CI: -</div>
+    <div class="controls">
+      <button id="play" type="button">Pause</button>
+      <button id="speed" type="button">Speed 1x</button>
+      <button id="restart" type="button">Start again</button>
+      <span class="clock" id="clock">0.0 s</span>
+    </div>
+    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Position in the recording">
+    <div id="marks" class="marks" aria-hidden="true"></div>
+  </section>
+
+  <section class="side">
+    <h2>Requests sent to the firmware</h2>
+    <ol id="requests" class="requests"></ol>
+    <h2>Serial port</h2>
+    <pre id="serial" class="serial" tabindex="0" aria-label="Serial port output up to the current moment"></pre>
+  </section>
+</main>
+
+<section class="about">
+  <h2>What ran</h2>
+  <p>The firmware in <code>src/main.cpp</code> was compiled for the ESP32 with ESP-IDF 6.1 and Arduino-ESP32 4.0.0 and booted on
+    <strong>Espressif's QEMU</strong> (<code>qemu-system-xtensa -machine esp32</code>), a free emulator of the chip. A script then
+    called the lamp's web API through QEMU's emulated Ethernet port: stream live, CI running, failing, passing, a request that is too
+    big, and stream offline. Every request above got its answer from the firmware itself.</p>
+  <p>QEMU emulates the ESP32 processor, flash, serial port, timers and an Ethernet controller. It has no Wi-Fi radio and no model of
+    the RMT peripheral that sends the colors down the LED data wire. So in this build the network comes up on the Ethernet port, and
+    the firmware prints every second frame of colors on its serial port (25 per second). <strong>The ring on this page is drawn from
+    those printed frames</strong>; no real LEDs or ESP32 board were used.</p>
+  <h2>Checks on this run</h2>
+  <ul id="checks" class="checks"></ul>
+  <p class="small" id="versions"></p>
+  <p class="small">Source and the command that repeats this run: <a href="https://github.com/LukasCS/on-air-light">github.com/LukasCS/on-air-light</a>
+    (<code>python tools/qemu_run.py</code>, needs Docker).</p>
+</section>
+
+<script src="recording/qemu-run.js"></script>
+<script src="replay.js"></script>
+</body>
+</html>

@@ -240,8 +240,12 @@ def main():
             }
             path = pathlib.Path(args.record)
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(rec, separators=(",", ":")), encoding="utf-8")
-            print(f"     recording written to {path} ({path.stat().st_size} bytes)", flush=True)
+            text = json.dumps(rec, separators=(",", ":"))
+            path.write_text(text, encoding="utf-8")
+            # The same data as a script, so site/index.html also plays it when opened straight from disk
+            # (browsers refuse fetch() on file:// pages).
+            path.with_suffix(".js").write_text("window.QEMU_RUN = " + text + ";\n", encoding="utf-8")
+            print(f"     recording written to {path} ({path.stat().st_size} bytes) and {path.with_suffix('.js')}", flush=True)
     passed = sum(1 for r in results if r[1])
     print(passed, "of", len(results))
     return 0 if passed == len(results) else 1
