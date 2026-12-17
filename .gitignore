@@ -2,3 +2,7 @@ build/
 .pio/
 src/secrets.h
 __pycache__/
+qemu/deps/
+qemu/build/
+qemu/sdkconfig
+qemu/sdkconfig.old

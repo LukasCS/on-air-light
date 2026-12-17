@@ -6,6 +6,10 @@
 //
 // Wiring: LED ring data in to GPIO 16 (through a 330 ohm resistor), 5 V and GND from the
 // board's USB 5 V pin. The current limit in RenderOptions keeps the ring under 450 mA.
+//
+// Built with LAMP_QEMU (the qemu/ build), the same firmware runs on Espressif's QEMU: the network
+// comes up on the emulated Ethernet port instead of Wi-Fi, and frames and requests are also
+// printed on the serial port. See src/qemu_board.h.
 #include <Adafruit_NeoPixel.h>
 #include <ESPmDNS.h>
 #include <HTTPClient.h>
@@ -16,6 +20,7 @@
 #include "http_request.h"
 #include "lamp_state.h"
 #include "led_frame.h"
+#include "qemu_board.h"
 #include "router.h"
 #include "secrets.h"
 
@@ -35,6 +40,16 @@ lamp::Rgb frame[kLedCount];
 uint32_t lastFrame = 0;
 uint32_t lastGhPoll = 0;
 bool ghPolledOnce = false;
+
+// Sends the pixel buffer to the ring. Espressif's QEMU has no model of the RMT peripheral that
+// clocks out the WS2812 data, and ring.show() never returns there (tested 2026-12-17: the
+// firmware stopped at the first show() in setup()). In the QEMU build the frame goes to the
+// serial port instead (qemu_board::reportFrame in loop()).
+void showRing() {
+#ifndef LAMP_QEMU
+  ring.show();
+#endif
+}
 
 void serveOneClient() {
   WiFiClient client = server.accept();
@@ -65,6 +80,9 @@ void serveOneClient() {
   size_t len = lamp::formatResponse(res, out, sizeof(out));
   if (len > 0) client.write(reinterpret_cast<const uint8_t*>(out), len);
   client.stop();
+#ifdef LAMP_QEMU
+  qemu_board::reportRequest(req.method(), req.path(), res.code);
+#endif
 }
 
 void pollGitHub() {
@@ -113,22 +131,34 @@ void setup() {
   Serial.begin(115200);
   ring.begin();
   ring.clear();
-  ring.show();
+  showRing();
   renderOptions.maxMilliamps = 450;
 
+#ifdef LAMP_QEMU
+  Serial.printf("on-air-light (QEMU build): emulated Ethernet %s\n", qemu_board::networkBegin() ? "started" : "FAILED");
+#else
   WiFi.mode(WIFI_STA);
   WiFi.setHostname("on-air-light");
   WiFi.begin(LAMP_WIFI_SSID, LAMP_WIFI_PASSWORD);
+#endif
   server.begin();
 }
 
 void loop() {
   static bool mdnsStarted = false;
+#ifdef LAMP_QEMU
+  if (qemu_board::networkUp() && !mdnsStarted) {
+    mdnsStarted = MDNS.begin("on-air-light");
+    if (mdnsStarted) MDNS.addService("http", "tcp", 80);
+    Serial.printf("on-air-light ready at http://%s/status\n", qemu_board::localIp());
+  }
+#else
   if (WiFi.status() == WL_CONNECTED && !mdnsStarted) {
     mdnsStarted = MDNS.begin("on-air-light");
     if (mdnsStarted) MDNS.addService("http", "tcp", 80);
     Serial.printf("on-air-light ready at http://%s/status\n", WiFi.localIP().toString().c_str());
   }
+#endif
 
   serveOneClient();
 
@@ -144,6 +174,9 @@ void loop() {
     lastFrame = now;
     lamp::render(state.stream(now), state.ci(now), now, frame, kLedCount, renderOptions);
     for (size_t i = 0; i < kLedCount; ++i) ring.setPixelColor(i, frame[i].r, frame[i].g, frame[i].b);
-    ring.show();
+    showRing();
+#ifdef LAMP_QEMU
+    qemu_board::reportFrame(now, frame, kLedCount);
+#endif
   }
 }
