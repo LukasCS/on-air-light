@@ -1,0 +1,26 @@
+  {
+    slug: 'on-air-light',
+    row: 60,
+    skill: 'Embedded / IoT (ESP32)',
+    name: 'On-Air Light',
+    tagline: 'ESP32 firmware for a desk lamp that turns red while you stream and shows your CI result, run on an emulated ESP32.',
+    summary: [
+      'A ring of 16 LEDs: three quarters turn red and breathe while the stream is live, and the last quarter shows the newest GitHub Actions result (amber running, green passing, purple failing). A PC or a CI job tells the lamp through a small web API with a token.',
+      'The firmware has run on Espressif\'s QEMU, a free emulator of the ESP32, with emulated Ethernet in place of Wi-Fi; the LED colors it computed were printed on its serial port and are played back on the page. It has not run on a real board or LED ring yet.',
+    ],
+    kinds: ['tool'],
+    stack: ['C++17', 'ESP32', 'ESP-IDF', 'Arduino', 'QEMU', 'Python'],
+    live: { url: 'https://lukascs.github.io/on-air-light/', label: 'Watch the recorded QEMU run', embed: true, recorded: true },
+    checks: [
+      '330 host checks under AddressSanitizer and UndefinedBehaviorSanitizer, 200,000 fuzzed HTTP requests and 30,000 damaged GitHub answers with no crash, 19 simulator checks.',
+      'Recorded run on Espressif\'s QEMU on 2026-12-17: 9 of 9 web requests answered, 12 of 12 LED-state checks, 25 frames per second, highest estimated current 387 mA.',
+      'Board build (Wi-Fi, mDNS, LED driver) compiles with ESP-IDF 6.1 and Arduino-ESP32 4.0.0. Not run yet: a real ESP32, real LEDs, Wi-Fi, GitHub polling.',
+    ],
+    shots: [
+      { file: 'on-air-light-1', alt: 'Before any news: one dim white dot goes round the ring, with the boot log of the emulated ESP32 beside it.' },
+      { file: 'on-air-light-2', alt: 'Stream live: twelve LEDs red, after the firmware answered 200 to the stream request.' },
+      { file: 'on-air-light-3', alt: 'CI running: one amber LED moves round the last quarter while the stream stays red.' },
+      { file: 'on-air-light-4', alt: 'CI failing: the last quarter blinks purple.' },
+      { file: 'on-air-light-5', alt: 'The end of the run: stream offline, CI green, and the 12 checks that passed on this run.' },
+    ],
+  },
